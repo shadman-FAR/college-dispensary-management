@@ -1,5 +1,79 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="UTF-8"><title>College Dispensary</title></head>
-<body><h1>College Dispensary System</h1><p>Setup complete. Login page coming on Day 4.</p></body>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>College Dispensary - Sign in</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="auth-wrap">
+  <section class="auth-hero">
+    <div class="brand"><span class="brand-mark">+</span><span id="brandName">College Dispensary</span></div>
+    <div class="quote-box">
+      <p class="quote-note">Wellness thought</p>
+      <p class="quote-text" id="quoteText"></p>
+    </div>
+    <small>Student project prototype. Do not enter real medical information.<span id="emergencyText"> In an emergency, contact your campus emergency number.</span></small>
+  </section>
+
+  <main class="auth-panel">
+    <div class="auth-card">
+      <h1>Welcome</h1>
+      <p class="muted">Book dispensary appointments and view your health visits.</p>
+
+      <div class="tabs" role="tablist">
+        <button class="tab active" id="tabSignin" type="button">Sign in</button>
+        <button class="tab" id="tabSignup" type="button">Student sign up</button>
+      </div>
+
+      <div class="alert error hidden" id="alert" role="alert"></div>
+
+      <form id="signinForm" novalidate>
+        <div class="field">
+          <label for="siId">Student ID or email</label>
+          <input id="siId" autocomplete="username" placeholder="2023bit018">
+          <p class="error-text"></p>
+        </div>
+        <div class="field">
+          <label for="siPass">Password</label>
+          <input id="siPass" type="password" autocomplete="current-password">
+          <p class="error-text"></p>
+        </div>
+        <button class="btn block" id="siBtn" type="submit">Sign in</button>
+        <p class="disclaimer">Doctors and administrators sign in with the email given to them. Their accounts are created by the administrator.</p>
+      </form>
+
+      <form id="signupForm" class="hidden" novalidate>
+        <div class="field">
+          <label for="suName">Full name</label>
+          <input id="suName" autocomplete="name">
+          <p class="error-text"></p>
+        </div>
+        <div class="field">
+          <label for="suId">Student ID</label>
+          <input id="suId" autocomplete="off" placeholder="2023bit018">
+          <p class="hint">Format: admission year + branch + roll number, for example 2023bit018</p>
+          <p class="error-text"></p>
+        </div>
+        <div class="field">
+          <label for="suPass">Password</label>
+          <input id="suPass" type="password" autocomplete="new-password">
+          <p class="hint">8 to 72 characters, at least one letter and one number</p>
+          <p class="error-text"></p>
+        </div>
+        <div class="field">
+          <label for="suPass2">Confirm password</label>
+          <input id="suPass2" type="password" autocomplete="new-password">
+          <p class="error-text"></p>
+        </div>
+        <button class="btn block" id="suBtn" type="submit">Create account</button>
+      </form>
+    </div>
+  </main>
+</div>
+<script src="/js/common.js"></script>
+<script src="/js/auth.js"></script>
+</body>
 </html>
