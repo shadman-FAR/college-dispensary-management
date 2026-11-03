@@ -72,7 +72,8 @@ test('signup rejects a bad student ID before touching the database', async () =>
   assert.ok(Array.isArray(r.data.errors) && r.data.errors.length > 0);
 });
 
-test('admin-check without a token returns 401', async () => {
-  const r = await call('GET', '/api/auth/admin-check');
+test('admin stats without a token returns 401', async () => {
+  const r = await call('GET', '/api/admin/stats');
   assert.strictEqual(r.status, 401);
 });
+

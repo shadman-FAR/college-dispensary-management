@@ -1,7 +1,7 @@
 const express = require('express');
 const rateLimit = require('express-rate-limit');
 const { signup, login, me } = require('../controllers/authController');
-const { requireAuth, requireRole } = require('../middleware/auth');
+const { requireAuth } = require('../middleware/auth');
 
 const router = express.Router();
 
@@ -15,10 +15,5 @@ const authLimiter = rateLimit({
 router.post('/signup', authLimiter, signup);
 router.post('/login', authLimiter, login);
 router.get('/me', requireAuth, me);
-
-// TEMPORARY test route to prove role-based access works. Remove on Day 10.
-router.get('/admin-check', requireAuth, requireRole('admin'), (req, res) => {
-  res.json({ message: 'You are an admin' });
-});
 
 module.exports = router;
