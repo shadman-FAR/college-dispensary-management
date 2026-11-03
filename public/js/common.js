@@ -115,3 +115,61 @@ function initPage(role) {
   api('/auth/me').catch(() => {}); // a 401 here sends the user back to login
   return user;
 }
+
+// ---------- Added on Day 6: shared helpers ----------
+function todayLocal() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function fmtDate(s) {
+  if (!s) return '';
+  const [y, m, d] = s.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function statusBadge(status) {
+  const map = { pending: 'warn', approved: 'ok', rejected: 'bad', completed: 'ok', cancelled: 'off', open: 'ok', held: 'warn', booked: 'off' };
+  return h('span', { class: 'badge ' + (map[status] || 'off') }, status);
+}
+
+// Generic form dialog. Field types: text, date, time, password, email, textarea, or options (select).
+function formModal(title, fields, submitText, onSubmit) {
+  const inputs = {};
+  const alertBox = h('div', { class: 'alert error hidden' });
+  const form = h('form', { novalidate: true });
+  form.append(alertBox);
+  fields.forEach((f) => {
+    const id = 'fm_' + f.name;
+    let control;
+    if (f.options) {
+      control = h('select', { id }, f.options.map((o) => h('option', { value: o.value, selected: String(o.value) === String(f.value) }, o.label)));
+    } else if (f.type === 'textarea') {
+      control = h('textarea', { id, rows: '3', maxlength: f.maxlength || 300 }, f.value || '');
+    } else {
+      control = h('input', { id, type: f.type || 'text', value: f.value == null ? '' : f.value, min: f.min, readonly: !!f.readonly, autocomplete: 'off' });
+    }
+    inputs[f.name] = control;
+    form.append(field(f.label, control, f.hint));
+  });
+  const cancel = h('button', { class: 'btn secondary', type: 'button' }, 'Cancel');
+  const submit = h('button', { class: 'btn', type: 'submit' }, submitText);
+  form.append(h('div', { class: 'form-actions' }, cancel, submit));
+  const close = openModal(title, form);
+  cancel.addEventListener('click', close);
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    alertBox.classList.add('hidden');
+    const values = {};
+    fields.forEach((f) => { values[f.name] = inputs[f.name].value; });
+    submit.disabled = true;
+    try {
+      await onSubmit(values);
+      close();
+    } catch (err) {
+      alertBox.textContent = errText(err);
+      alertBox.classList.remove('hidden');
+      submit.disabled = false;
+    }
+  });
+}

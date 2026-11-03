@@ -41,6 +41,8 @@ app.get('/api/config', async (req, res) => {
 
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/admin', require('./routes/admin'));
+app.use('/api/doctor', require('./routes/doctor'));
+app.use('/api/student', require('./routes/student'));
 
 app.use('/api', (req, res) => res.status(404).json({ message: 'Route not found' }));
 
@@ -50,3 +52,4 @@ app.use((err, req, res, next) => {
 });
 
 module.exports = app;
+
