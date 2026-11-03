@@ -1,4 +1,4 @@
-const ROLE_HOME = { student: '/student.html', doctor: '/doctor.html', admin: '/admin.html' };
+const ROLE_HOME = { student: '/student.html', doctor: '/doctor.html', admin: '/admin.html', coordinator: '/coordinator.html' };
 
 // Token is kept in sessionStorage: it disappears when the tab is closed.
 const Store = {
@@ -173,3 +173,4 @@ function formModal(title, fields, submitText, onSubmit) {
     }
   });
 }
+

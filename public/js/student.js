@@ -4,7 +4,29 @@
 
   const view = document.getElementById('view');
   const tabButtons = document.querySelectorAll('[data-tab]');
-  const views = { availability: renderAvailability, mine: renderMine, history: renderHistory };
+  const views = { availability: renderAvailability, mine: renderMine, history: renderHistory, notices: renderNotices };
+
+  const CAT = { illness: 'Illness', injury: 'Injury', 'post-procedure': 'Recovery after a procedure', other: 'Other' };
+  async function renderNotices() {
+    const data = await api('/student/notices');
+    const table = data.notices.length
+      ? h('table', {},
+          h('thead', {}, h('tr', {}, ['Sent', 'Reason', 'Rest', 'From', 'Sent to', 'Status'].map((t) => h('th', {}, t)))),
+          h('tbody', {}, data.notices.map((n) => h('tr', {},
+            h('td', {}, new Date(n.sentAt).toLocaleDateString()),
+            h('td', {}, CAT[n.reasonCategory] || n.reasonCategory),
+            h('td', {}, n.restDays + (n.restDays === 1 ? ' day' : ' days')),
+            h('td', {}, fmtDate(n.startDate)),
+            h('td', {}, n.coordinator || '-'),
+            h('td', {}, h('span', { class: 'badge ' + (n.status === 'acknowledged' ? 'ok' : 'warn') }, n.status))
+          ))))
+      : h('p', { class: 'muted' }, 'No bed-rest notices. You do not need to inform your teachers yourself: the doctor sends the notice for you.');
+    view.replaceChildren(
+      h('h2', {}, 'Rest notices'),
+      h('p', { class: 'muted' }, 'These notices were sent to your branch coordinator. They contain your name, ID, branch, reason category and rest dates only. Your diagnosis and notes are never shared.'),
+      h('div', { class: 'card' }, h('div', { class: 'table-wrap' }, table))
+    );
+  }
 
   function showTab(name) {
     tabButtons.forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
@@ -119,3 +141,4 @@
 
   showTab('availability');
 })();
+

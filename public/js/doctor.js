@@ -4,7 +4,15 @@
 
   const view = document.getElementById('view');
   const tabButtons = document.querySelectorAll('[data-tab]');
-  const views = { requests: renderRequests, all: renderAll, slots: renderSlots };
+  const views = { requests: renderRequests, consult: renderConsult, all: renderAll, slots: renderSlots, notices: renderNotices };
+
+  const CATEGORIES = [
+    { value: 'illness', label: 'Illness' },
+    { value: 'injury', label: 'Injury' },
+    { value: 'post-procedure', label: 'Recovery after a procedure' },
+    { value: 'other', label: 'Other' },
+  ];
+  const catLabel = (v) => (CATEGORIES.find((c) => c.value === v) || { label: v }).label;
 
   function showTab(name) {
     tabButtons.forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
@@ -16,7 +24,7 @@
   const whenText = (a) => (a.slot ? fmtDate(a.slot.date) + ', ' + a.slot.startTime + ' - ' + a.slot.endTime : '-');
   const studentText = (a) => (a.student ? a.student.name + ' (' + (a.student.studentId || '').toUpperCase() + ')' : 'Unknown');
 
-  // ---------- Requests ----------
+  // ---------- Approve / reject ----------
   async function approve(a, reload) {
     if (!confirm('Approve the request from ' + (a.student ? a.student.name : 'this student') + '?')) return;
     try {
@@ -36,21 +44,99 @@
     });
   }
 
+  // ---------- Consultation, history, bed-rest notice ----------
+  function noticeFields() {
+    return [
+      { name: 'reasonCategory', label: 'Reason category (shared with the coordinator)', value: 'illness', options: CATEGORIES,
+        hint: 'Only this category, the duration and the start date are sent. Diagnosis and notes are never shared.' },
+      { name: 'restDays', label: 'Rest duration (days)', type: 'number', value: '1', min: 1 },
+      { name: 'startDate', label: 'Rest starts on', type: 'date', value: todayLocal(), min: todayLocal() },
+    ];
+  }
+
+  function parseNotice(v) {
+    const days = Number(v.restDays);
+    if (!Number.isInteger(days) || days < 1 || days > 30) throw new Error('Rest duration must be a whole number from 1 to 30 days');
+    if (!v.startDate) throw new Error('Choose the rest start date');
+    return { reasonCategory: v.reasonCategory, restDays: days, startDate: v.startDate };
+  }
+
+  function consultModal(a, reload) {
+    const fields = [
+      { name: 'diagnosis', label: 'Diagnosis', hint: 'Required, 3 to 300 characters' },
+      { name: 'notes', label: 'Consultation notes (private)', type: 'textarea', maxlength: 2000 },
+      { name: 'prescription', label: 'Prescription (optional)' },
+      { name: 'bedRest', label: 'Recommend bed rest?', value: 'no',
+        options: [{ value: 'no', label: 'No' }, { value: 'yes', label: 'Yes - notify the branch coordinator' }] },
+    ].concat(noticeFields());
+
+    formModal('Consultation: ' + studentText(a), fields, 'Save consultation', async (v) => {
+      const wantsRest = v.bedRest === 'yes';
+      const notice = wantsRest ? parseNotice(v) : null; // validate before saving anything
+      await api('/doctor/appointments/' + a.id + '/consultation', {
+        method: 'POST', body: { diagnosis: v.diagnosis, notes: v.notes, prescription: v.prescription },
+      });
+      toast('Consultation saved', 'success');
+      if (wantsRest) {
+        try {
+          await api('/doctor/notices', { method: 'POST', body: Object.assign({ appointmentId: a.id }, notice) });
+          toast('Bed-rest notice sent to the branch coordinator', 'success');
+        } catch (err) {
+          toast('Consultation saved, but the notice failed: ' + errText(err) + ' Use "Bed-rest notice" under All appointments.', 'error');
+        }
+      }
+      reload();
+    });
+  }
+
+  function noticeModal(a, reload) {
+    formModal('Bed-rest notice: ' + studentText(a), noticeFields(), 'Send notice', async (v) => {
+      await api('/doctor/notices', { method: 'POST', body: Object.assign({ appointmentId: a.id }, parseNotice(v)) });
+      toast('Bed-rest notice sent to the branch coordinator', 'success');
+      reload();
+    });
+  }
+
+  async function showHistory(a) {
+    try {
+      const data = await api('/doctor/students/' + a.student.id + '/history');
+      const items = data.records.length
+        ? data.records.map((r) => h('div', { class: 'card' },
+            h('strong', {}, new Date(r.visitDate).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) + (r.doctor ? ' - ' + r.doctor : '')),
+            h('p', {}, h('strong', {}, 'Diagnosis: '), r.diagnosis),
+            r.notes ? h('p', {}, h('strong', {}, 'Notes: '), r.notes) : null,
+            r.prescription ? h('p', {}, h('strong', {}, 'Prescription: '), r.prescription) : null))
+        : [h('p', { class: 'muted' }, 'No records yet.')];
+      openModal('Medical history: ' + a.student.name, h('div', { class: 'stack' }, items));
+    } catch (err) { toast(errText(err), 'error'); }
+  }
+
+  // ---------- Tables ----------
   function apptTable(list, mode, reload) {
     if (!list.length) return h('p', { class: 'muted' }, 'Nothing to show.');
-    const heads = mode === 'requests' ? ['When', 'Student', 'Reason', ''] : ['When', 'Student', 'Reason', 'Status', 'Your remark'];
+    const heads = mode === 'all' ? ['When', 'Student', 'Reason', 'Status', 'Your remark', ''] : ['When', 'Student', 'Reason', ''];
     return h('table', {},
       h('thead', {}, h('tr', {}, heads.map((t) => h('th', {}, t)))),
-      h('tbody', {}, list.map((a) => h('tr', {},
-        h('td', {}, whenText(a)),
-        h('td', {}, studentText(a)),
-        h('td', {}, a.reason),
-        mode === 'requests'
-          ? h('td', { class: 'actions' },
-              h('button', { class: 'btn small', type: 'button', onclick: () => approve(a, reload) }, 'Approve'),
-              h('button', { class: 'btn danger small', type: 'button', onclick: () => reject(a, reload) }, 'Reject'))
-          : [h('td', {}, statusBadge(a.status)), h('td', {}, a.doctorRemark || '-')]
-      )))
+      h('tbody', {}, list.map((a) => {
+        const cells = [h('td', {}, whenText(a)), h('td', {}, studentText(a)), h('td', {}, a.reason)];
+        if (mode === 'all') cells.push(h('td', {}, statusBadge(a.status)), h('td', {}, a.doctorRemark || '-'));
+        const actions = [];
+        if (mode === 'requests') {
+          actions.push(h('button', { class: 'btn small', type: 'button', onclick: () => approve(a, reload) }, 'Approve'));
+          actions.push(h('button', { class: 'btn danger small', type: 'button', onclick: () => reject(a, reload) }, 'Reject'));
+        }
+        if (mode === 'consult') {
+          actions.push(h('button', { class: 'btn small', type: 'button', onclick: () => consultModal(a, reload) }, 'Record consultation'));
+        }
+        if (mode === 'all' && a.status === 'completed') {
+          actions.push(h('button', { class: 'btn secondary small', type: 'button', onclick: () => noticeModal(a, reload) }, 'Bed-rest notice'));
+        }
+        if (mode !== 'requests' && a.student) {
+          actions.push(h('button', { class: 'btn secondary small', type: 'button', onclick: () => showHistory(a) }, 'History'));
+        }
+        cells.push(h('td', { class: 'actions' }, actions));
+        return h('tr', {}, cells);
+      }))
     );
   }
 
@@ -61,6 +147,16 @@
       h('h2', {}, 'Appointment requests'),
       h('p', { class: 'muted' }, 'Pending requests from students. Approving confirms the slot; rejecting frees it again.'),
       h('div', { class: 'card' }, h('div', { class: 'table-wrap' }, apptTable(data.appointments, 'requests', reload)))
+    );
+  }
+
+  async function renderConsult() {
+    const reload = () => showTab('consult');
+    const data = await api('/doctor/appointments?status=approved');
+    view.replaceChildren(
+      h('h2', {}, 'Students to consult'),
+      h('p', { class: 'muted' }, 'Approved appointments. After examining the student, record the consultation here. You can recommend bed rest in the same step.'),
+      h('div', { class: 'card' }, h('div', { class: 'table-wrap' }, apptTable(data.appointments, 'consult', reload)))
     );
   }
 
@@ -76,6 +172,29 @@
     select.addEventListener('change', () => load().catch((e) => toast(errText(e), 'error')));
     view.replaceChildren(h('h2', {}, 'All appointments'), h('div', { class: 'toolbar' }, select), h('div', { class: 'card' }, box));
     await load();
+  }
+
+  // ---------- Notices sent ----------
+  async function renderNotices() {
+    const data = await api('/doctor/notices');
+    const table = data.notices.length
+      ? h('table', {},
+          h('thead', {}, h('tr', {}, ['Sent', 'Student', 'Reason', 'Days', 'From', 'Coordinator', 'Status'].map((t) => h('th', {}, t)))),
+          h('tbody', {}, data.notices.map((n) => h('tr', {},
+            h('td', {}, new Date(n.sentAt).toLocaleDateString()),
+            h('td', {}, n.studentName + ' (' + n.studentId.toUpperCase() + ')'),
+            h('td', {}, catLabel(n.reasonCategory)),
+            h('td', {}, n.restDays),
+            h('td', {}, fmtDate(n.startDate)),
+            h('td', {}, n.coordinator || '-'),
+            h('td', {}, h('span', { class: 'badge ' + (n.status === 'acknowledged' ? 'ok' : 'warn') }, n.status))
+          ))))
+      : h('p', { class: 'muted' }, 'No notices sent yet.');
+    view.replaceChildren(
+      h('h2', {}, 'Bed-rest notices sent'),
+      h('p', { class: 'muted' }, 'Coordinators see only the student name, ID, branch, reason category, duration and start date.'),
+      h('div', { class: 'card' }, h('div', { class: 'table-wrap' }, table))
+    );
   }
 
   // ---------- Availability ----------

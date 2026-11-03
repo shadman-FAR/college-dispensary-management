@@ -6,7 +6,8 @@
     "test": "node --test",
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
-    "seed": "node scripts/seed.js"
+    "seed": "node scripts/seed.js && node scripts/coordinator-logins.js",
+    "coord-login": "node scripts/coordinator-logins.js"
   },
   "keywords": [],
   "author": "",

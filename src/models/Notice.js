@@ -7,6 +7,7 @@ const noticeSchema = new mongoose.Schema(
     student: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     doctor: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     coordinator: { type: mongoose.Schema.Types.ObjectId, ref: 'Coordinator', required: true },
+    appointment: { type: mongoose.Schema.Types.ObjectId, ref: 'Appointment', unique: true, sparse: true },
     studentName: { type: String, required: true },
     studentIdText: { type: String, required: true },
     branchCode: { type: String, required: true },

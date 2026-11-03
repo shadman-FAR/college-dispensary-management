@@ -95,3 +95,4 @@ th{background:#f8fafc;color:var(--muted);font-weight:600;font-size:.78rem;text-t
   .quote-text{font-size:1.25rem;min-height:5rem}
   .container{padding:1rem}
 }
+.stack > * + *{margin-top:.75rem}
