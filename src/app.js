@@ -18,6 +18,8 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', database: states[mongoose.connection.readyState] });
 });
 
+app.use('/api/auth', require('./routes/auth'));
+
 app.use('/api', (req, res) => res.status(404).json({ message: 'Route not found' }));
 
 app.use((err, req, res, next) => {
