@@ -9,11 +9,18 @@
 </head>
 <body>
 <header class="topbar">
-  <strong>College Dispensary - Admin Dashboard</strong>
+  <strong>College Dispensary - Admin</strong>
   <div class="who"><span id="userName"></span><button class="btn secondary small" id="logoutBtn" type="button">Log out</button></div>
 </header>
-<main class="container" id="view">
-  <div class="card"><h2>Welcome</h2><p class="muted">This dashboard is built on a later day.</p></div>
+<main class="container">
+  <nav class="nav-tabs">
+    <button class="nav-btn active" data-tab="overview" type="button">Overview</button>
+    <button class="nav-btn" data-tab="students" type="button">Students</button>
+    <button class="nav-btn" data-tab="doctors" type="button">Doctors</button>
+    <button class="nav-btn" data-tab="departments" type="button">Departments and coordinators</button>
+    <button class="nav-btn" data-tab="settings" type="button">Settings</button>
+  </nav>
+  <section id="view"></section>
 </main>
 <script src="/js/common.js"></script>
 <script src="/js/admin.js"></script>

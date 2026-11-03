@@ -3,11 +3,10 @@ const helmet = require('helmet');
 const morgan = require('morgan');
 const path = require('path');
 const mongoose = require('mongoose');
+const Setting = require('./models/Setting');
 
 const app = express();
 
-// Helmet adds security headers. Default CSP blocks inline scripts.
-// upgrade-insecure-requests is turned off because we run on http://localhost.
 app.use(helmet({
   contentSecurityPolicy: {
     useDefaults: true,
@@ -23,16 +22,25 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', database: states[mongoose.connection.readyState] });
 });
 
-// Public settings the login page needs (the ID format comes from .env)
-app.get('/api/config', (req, res) => {
-  res.json({
+// Public settings for the login page. Falls back to defaults if the DB is unavailable.
+app.get('/api/config', async (req, res) => {
+  const config = {
     clinicName: 'College Dispensary',
+    emergencyContact: '',
     studentIdPattern: process.env.STUDENT_ID_REGEX || '^20\\d{2}[a-z]{2,5}\\d{3}$',
     studentIdExample: '2023bit018',
-  });
+  };
+  try {
+    if (mongoose.connection.readyState === 1) {
+      const rows = await Setting.find({ key: { $in: ['clinicName', 'emergencyContact'] } });
+      rows.forEach((r) => { if (typeof r.value === 'string' && r.value) config[r.key] = r.value; });
+    }
+  } catch (err) { /* keep defaults */ }
+  res.json(config);
 });
 
 app.use('/api/auth', require('./routes/auth'));
+app.use('/api/admin', require('./routes/admin'));
 
 app.use('/api', (req, res) => res.status(404).json({ message: 'Route not found' }));
 
