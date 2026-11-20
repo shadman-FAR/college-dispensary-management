@@ -4,6 +4,7 @@ const Appointment = require('../models/Appointment');
 const MedicalRecord = require('../models/MedicalRecord');
 const Notice = require('../models/Notice');
 const dt = require('../utils/dateTime');
+const { sendMail } = require('../utils/mailer');
 
 const CATEGORIES = ['illness', 'injury', 'post-procedure', 'other'];
 const isId = (v) => typeof v === 'string' && /^[a-f0-9]{24}$/i.test(v);
@@ -119,7 +120,8 @@ exports.sendNotice = async (req, res, next) => {
       studentName: student.name, studentIdText: student.studentId, branchCode: student.branchCode,
       reasonCategory, restDays, startDate,
     });
-    res.status(201).json({ notice: { id: notice._id, coordinator: coordinator.name, restDays, startDate } });
+    const mail = await sendMail(coordinator.email, 'Bed-rest notice for a student of your branch', 'Student: ' + student.name + ' (' + String(student.studentId).toUpperCase() + ')\nBranch: ' + String(student.branchCode).toUpperCase() + '\nReason category: ' + reasonCategory + '\nRest: ' + restDays + ' day(s) starting ' + startDate + '\n\nThis is a confidential, minimal notice. Please use it only to excuse the absence.');
+    res.status(201).json({ notice: { id: notice._id, coordinator: coordinator.name, restDays, startDate, emailSent: mail.sent } });
   } catch (err) {
     if (err.code === 11000) return res.status(409).json({ message: 'A notice was already sent for this visit' });
     next(err);
@@ -170,3 +172,4 @@ exports.studentNotices = async (req, res, next) => {
     res.json({ notices: list.map(noticeView) });
   } catch (err) { next(err); }
 };
+
