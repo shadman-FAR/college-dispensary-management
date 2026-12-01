@@ -1,0 +1,863 @@
+\documentclass[12pt, a4paper]{report}
+
+% ==================================================================
+% PACKAGES
+% ==================================================================
+\usepackage[utf8]{inputenc}
+\usepackage{geometry}
+\geometry{
+    a4paper,
+    left=1.25in,
+    right=1.25in,
+    top=1in,
+    bottom=1in,
+}
+\usepackage{mathptmx}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{eso-pic}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{hyperref}
+\usepackage{array}
+\usepackage{float}
+\usepackage{xurl}
+\usepackage{ragged2e}
+\usepackage{xcolor}
+\renewcommand{\contentsname}{TABLE OF CONTENTS}
+\renewcommand{\listfigurename}{LIST OF FIGURES}
+\renewcommand{\listtablename}{LIST OF TABLES}
+\usepackage{listings}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{booktabs}
+
+% --- Color & Links Setup ---
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    filecolor=black,
+    urlcolor=black,
+    citecolor=black,
+}
+
+% --- Code Listing Style ---
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{backcolour}{rgb}{0.96,0.96,0.96}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{blue},
+    numberstyle=\tiny\color{codegray},
+    basicstyle=\ttfamily\small,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2,
+    frame=single
+}
+\lstset{style=mystyle}
+
+% --- Chapter & Section Heading Formatting ---
+\titleformat{\section}
+  {\normalfont\Large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries}{\thesubsection}{1em}{}
+
+\titlespacing*{\section}{0pt}{3.5ex plus 1ex minus .2ex}{2.3ex plus .2ex}
+
+% --- Table of Contents Formatting ---
+\renewcommand{\cftchapleader}{\cftdotfill{\cftdotsep}}
+\setlength{\cftbeforechapskip}{2pt}
+\setlength{\cftbeforesecskip}{0pt}
+\setlength{\cftbeforesubsecskip}{0pt}
+
+% Center TOC, LOF, LOT Titles & Match Standard Gap
+\setlength{\cftbeforetoctitleskip}{-20pt}
+\setlength{\cftbeforeloftitleskip}{-20pt}
+\setlength{\cftbeforelottitleskip}{-20pt}
+
+\renewcommand{\cfttoctitlefont}{\noindent\hspace*{\fill}\Large\bfseries}
+\renewcommand{\cftaftertoctitle}{\hspace*{\fill}}
+\renewcommand{\cftloftitlefont}{\noindent\hspace*{\fill}\Large\bfseries}
+\renewcommand{\cftafterloftitle}{\hspace*{\fill}}
+\renewcommand{\cftlottitlefont}{\noindent\hspace*{\fill}\Large\bfseries}
+\renewcommand{\cftafterlottitle}{\hspace*{\fill}}
+
+% Remove chapter gaps in LOF/LOT
+\newcommand{\cleanlist}{%
+  \begingroup
+  \renewcommand*{\addvspace}[1]{}%
+}
+
+
+\renewcommand{\cftchapfont}{\small\bfseries}
+\renewcommand{\cftchappagefont}{\small\bfseries}
+\renewcommand{\cftsecfont}{\footnotesize}
+\renewcommand{\cftsecpagefont}{\footnotesize}
+\renewcommand{\cftsubsecfont}{\footnotesize}
+\renewcommand{\cftsubsecpagefont}{\footnotesize}
+
+% --- Caption Formatting ---
+\usepackage{caption}
+\captionsetup{
+    font=small,
+    labelfont=bf,
+    tableposition=top,
+    figureposition=bottom,
+    justification=centering
+}
+
+% --- Float Spacing ---
+\setlength{\textfloatsep}{20pt plus 2pt minus 4pt}
+\setlength{\floatsep}{12pt plus 2pt minus 2pt}
+\setlength{\intextsep}{14pt plus 4pt minus 4pt}
+
+
+% --- Page Border ---
+\AddToShipoutPictureBG{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \draw[line width=1pt]
+      ([xshift=1.2cm,yshift=-1.2cm]current page.north west)
+      rectangle
+      ([xshift=-1.2cm,yshift=1.2cm]current page.south east);
+  \end{tikzpicture}
+}
+
+% --- Chapter / Section Formatting ---
+\titleformat{\chapter}[display]
+  {\normalfont\Large\bfseries\centering}
+  {\MakeUppercase{Chapter} - \thechapter}{10pt}{\Large\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{-20pt}{20pt}
+
+\titleformat{\section}
+  {\normalfont\large\bfseries}{\thesection}{1em}{}
+
+\titleformat{\subsection}
+  {\normalfont\normalsize\bfseries}{\thesubsection}{1em}{}
+
+% ==================================================================
+% DOCUMENT BEGINS
+% ==================================================================
+\begin{document}
+\justifying
+
+\begin{titlepage}
+    \centering
+    \vspace*{1cm}
+    {\large Project Report On\par}
+    \vspace{1.2cm}
+    {\Large \bfseries ``College Dispensary Management System:\\ Online Appointments, Medical History and Bed-Rest Notices''\par}
+    \vspace{1.5cm}
+    {\large By\par}
+    \vspace{0.2cm}
+    {\large \bfseries [YOUR FULL NAME]\par}
+    {\large ([YOUR ROLL NO, e.g. 2023BIT018])\par}
+    \vspace{1.5 cm}
+    {\large Under the guidance of\par}
+    {\large \bfseries [GUIDE NAME]\par}
+    \vspace{0.5cm}
+    {\small Submitted to\par}
+    {\large Department of Information Technology\par}
+    \vspace{1.0cm}
+    \includegraphics[width=0.4\textwidth]{Sggs logo.png}
+    \vspace{1.0cm}
+    {\large Shri Guru Gobind Singhji Institute of Engineering and Technology\par}
+    {\large Nanded -- 431606\par}
+\end{titlepage}
+
+\pagenumbering{roman}
+
+\newpage
+\chapter*{CERTIFICATE}
+\addcontentsline{toc}{chapter}{CERTIFICATE}
+\vspace{1cm}
+\noindent
+This is to certify that this project report entitled \textbf{``College Dispensary Management System: Online Appointments, Medical History and Bed-Rest Notices''} submitted to Shri Guru Gobind Singhji Institute of Engineering and Technology, Nanded is a Bonafide record of work done by \textbf{[YOUR FULL NAME]} under my supervision from \textbf{[START DATE]} to \textbf{[END DATE]}.
+
+\vspace{5cm}
+\noindent
+\begin{minipage}{0.32\textwidth}
+    \centering
+    [GUIDE NAME]\\
+    Project Guide\\
+    Information Technology\\
+    SGGSIE\&T, Nanded
+\end{minipage}
+\hfill
+\begin{minipage}{0.32\textwidth}
+    \centering
+    Prof. C. P. Navdeti\\
+    Head of Department\\
+    Information Technology\\
+    SGGSIE\&T, Nanded
+\end{minipage}
+\hfill
+
+\vspace{3cm}
+\noindent
+Date: [DATE]\\
+SGGSIE\&T, Nanded
+
+\newpage
+\chapter*{DECLARATION BY STUDENT}
+\addcontentsline{toc}{chapter}{DECLARATION BY STUDENT}
+\vspace{1cm}
+\noindent
+This is to declare that this report was written by me. No part of the report is plagiarized from other sources. All information included from other sources has been duly acknowledged. I am aware that if any part of the report is found to be plagiarized, I shall take full responsibility for it.
+
+\vspace{4cm}
+\begin{flushright}
+    [YOUR FULL NAME]\\
+    {[YOUR ROLL NO]}
+\end{flushright}
+
+\vspace{4cm}
+\noindent
+Date: [DATE]\\
+Place: SGGSIE\&T, Nanded
+
+\newpage
+\chapter*{ACKNOWLEDGMENT}
+\addcontentsline{toc}{chapter}{ACKNOWLEDGMENT}
+\vspace{1cm}
+\noindent
+It gives me immense pleasure to express my appreciation to all those who helped and guided me throughout this project.\\
+
+\noindent
+I would like to extend my heartfelt gratitude to \textbf{[GUIDE NAME]} for valuable guidance, continuous support, and encouragement, which played a crucial role in the successful completion of this work.\\
+
+\noindent
+I am also thankful to \textbf{Dr. Manesh Kokare}, Director of SGGSIE\&T, Nanded, for providing a supportive academic environment.\\
+
+\noindent
+I would also like to sincerely thank \textbf{Prof. R. P. Mathwale}, Project Coordinator, for valuable inputs, cooperation, and timely assistance throughout the project phase.
+
+\newpage
+\chapter*{ABSTRACT}
+\addcontentsline{toc}{chapter}{ABSTRACT}
+\vspace{1cm}
+\noindent
+In many college dispensaries, students do not know when a doctor is available, appointments are managed on paper, medical history is kept manually, and a student who has been advised bed rest must inform teachers personally. This causes queues, lost records, and delays in informing the department about an absence.\\
+
+\noindent
+The project \textbf{College Dispensary Management System} is a web-based prototype that addresses these problems. Students sign up using a college ID of the form \texttt{2023bit018} (admission year, branch, roll number), view doctor availability, request appointments, and track their status. Doctors publish availability slots, approve or reject requests, record consultations, and maintain medical-history entries. When a doctor recommends bed rest, a minimal notice containing only the student name, ID, branch, reason category, and number of days is delivered to the coordinator of the student's branch through the coordinator dashboard and by email. Administrators manage student and doctor accounts, departments, coordinators, and system settings but cannot read medical records.\\
+
+\noindent
+The frontend is built with HTML, CSS, and JavaScript. The backend uses Node.js with Express, and data is stored in MongoDB through Mongoose. Security measures include bcrypt password hashing, JWT-based sessions, server-side validation, role-based access control, rate limiting, and environment variables for secrets. The system was developed in ten phases and verified with unit, API, and integration tests. It is a student prototype tested with sample data only; expert security, privacy, and institutional review is required before any real student health information is used.
+
+\newpage
+\tableofcontents
+\newpage
+\cleanlist
+\listoffigures
+\addcontentsline{toc}{chapter}{LIST OF FIGURES}
+
+\newpage
+\cleanlist
+\listoftables
+\addcontentsline{toc}{chapter}{LIST OF TABLES}
+
+\newpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% ================= CHAPTER 1 =================
+\newpage
+\chapter{INTRODUCTION}
+
+\section{Problem Statement}
+A college dispensary serves many students every day, yet most of its workflow is manual. Students walk in without knowing whether the doctor is available and wait in queues. Appointments and visit details are written in registers, so past medical history is hard to retrieve. When a doctor advises bed rest, the student must personally inform the branch teacher or coordinator, which is slow and depends on the student's ability to do so while unwell. Finally, health information that is shared carelessly can reach more people than necessary.
+
+These issues justify a centralized software system that lets students see availability and book appointments, lets doctors manage requests and records, and automatically informs the correct branch coordinator when bed rest is recommended, while sharing the minimum information required. The College Dispensary Management System has been developed in response to this requirement.
+
+\section{Where It Can Be Used}
+The system is suitable for college and university dispensaries, school health rooms, and hostel clinics where a small group of doctors serves a larger group of students that is organized into branches or departments. It can also serve as a learning reference for role-based web applications built with Node.js and MongoDB.
+
+\section{Some Previous Solutions}
+
+\noindent \textbf{I. Paper Registers and Manual Notes}
+\begin{itemize}
+    \item Simple and needs no technology.
+    \item Records are hard to search, easily lost, and cannot show doctor availability.
+\end{itemize}
+
+\noindent \textbf{II. Spreadsheets}
+\begin{itemize}
+    \item Easy to set up for lists of appointments.
+    \item No access control, no automatic notification, and difficult to keep consistent between users.
+\end{itemize}
+
+\noindent \textbf{III. General Hospital Management Systems}
+\begin{itemize}
+    \item Cover billing, wards, laboratories, and pharmacies.
+    \item Often too large and costly for a small college dispensary and do not include branch-wise absence notification.
+\end{itemize}
+
+\noindent \textbf{IV. Online Appointment Booking Tools}
+\begin{itemize}
+    \item Allow booking of time slots.
+    \item Not designed for college IDs, student branches, or notifying coordinators about rest advice.
+\end{itemize}
+
+\noindent \textbf{V. Phone Calls, Messaging, and Email}
+\begin{itemize}
+    \item Quick and familiar.
+    \item No record keeping, and health details may be shared in unprotected messages.
+\end{itemize}
+
+\section{Objective}
+The principal objective is to build a simple, secure, and reliable dispensary management prototype. The work focuses on the following priorities:
+\begin{enumerate}
+    \item To allow students to sign up with a validated, configurable college ID format and sign in securely.
+    \item To let doctors publish availability slots and let students view them and request appointments.
+    \item To let doctors approve or reject requests and let students track the status.
+    \item To record consultation notes and medical-history entries and let students view their own history.
+    \item To send a bed-rest notice to the coordinator of the student's branch, containing only necessary information.
+    \item To let administrators manage accounts, departments, coordinators, and settings without access to medical records.
+    \item To apply secure development practices: password hashing, validation, role-based access, and secret management.
+\end{enumerate}
+
+\section{Why It Is Required}
+\begin{itemize}
+    \item \textbf{Saves Time:} Students check availability before visiting and avoid unnecessary queues.
+    \item \textbf{Digital Records:} Consultations and history are stored in one place and retrieved quickly.
+    \item \textbf{Automatic Notification:} Coordinators are informed directly, so students need not inform teachers while unwell.
+    \item \textbf{Privacy by Design:} A notice has no diagnosis or notes field, so sensitive details cannot be shared by mistake.
+    \item \textbf{Role-Based Access:} Each user sees only what their role requires.
+    \item \textbf{Accountability:} Appointment status and notice acknowledgement are stored with timestamps.
+\end{itemize}
+
+\section{Overview}
+The system is a full-stack web application. The frontend consists of HTML pages styled with CSS and driven by JavaScript that calls the backend through a REST API. The backend is a Node.js server using Express that handles authentication, authorization, validation, and business rules. Data is stored in MongoDB through Mongoose models. MongoDB Compass is used only as a graphical viewer for the database server.
+
+A student signs up and sees doctor availability. The student requests a slot, and the doctor approves it. After the visit, the doctor records the consultation and, if needed, a bed-rest notice. The server finds the active coordinator for the student's branch, stores the notice, and sends an email to the coordinator's address. The coordinator can view and acknowledge the notice.
+
+% ================= CHAPTER 2 =================
+\newpage
+\chapter{LITERATURE SURVEY}
+
+\section{History of the Domain and Technology}
+
+\noindent \textbf{Manual Clinic Record Keeping}\\
+Dispensaries and clinics traditionally relied on paper registers, which were later replaced by spreadsheets and, in larger hospitals, by hospital information systems. Small institutional clinics often remained in the earlier stages because larger systems were costly and complex for their needs.\\
+
+\noindent \textbf{Web-Based Appointment Systems}\\
+Web technologies made it practical to offer appointment booking through a browser. A typical system maintains the provider's time slots, lets users request them, and lets the provider confirm or decline. The same pattern applies to a college dispensary.\\
+
+\noindent \textbf{Role-Based Access Control}\\
+Role-based access control assigns permissions to roles rather than individuals. It is widely used where different users handle data of different sensitivity, such as health information. In this project the roles are student, doctor, coordinator, and administrator.\\
+
+\noindent \textbf{Token-Based Authentication}\\
+JSON Web Tokens (JWT) allow a server to verify a user's identity without keeping a session in memory. A signed token carries the user's identity and expiry, and is sent with each request. Combined with password hashing, this is a common approach for REST APIs.\\
+
+\noindent \textbf{Document Databases}\\
+MongoDB stores data as flexible JSON-like documents. With Mongoose, schemas and validation can be defined in JavaScript, which suits a JavaScript-based full-stack project.
+
+\section{Existing Systems and Comparisons}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{longtable}{|p{2.8cm}|p{3.5cm}|p{3.5cm}|p{4cm}|}
+\caption{Comparison of Existing Approaches} \label{tab:comparisons} \\
+\hline
+\textbf{Approach} & \textbf{Strengths} & \textbf{Weaknesses} & \textbf{Limitations in This Context} \tabularnewline
+\hline
+\endfirsthead
+
+\hline
+\textbf{Approach} & \textbf{Strengths} & \textbf{Weaknesses} & \textbf{Limitations in This Context} \tabularnewline
+\hline
+\endhead
+
+\hline
+\multicolumn{4}{|r|}{{Continued on next page}} \\
+\hline
+\endfoot
+
+\hline
+\endlastfoot
+
+\textbf{Paper registers} & No technology needed & Hard to search, easily lost & No availability view, no notification \\
+\hline
+\textbf{Spreadsheets} & Easy to start & No access control, manual updates & Cannot notify coordinators or restrict records \\
+\hline
+\textbf{Hospital management systems} & Broad features & Complex and costly & Too large for a college dispensary \\
+\hline
+\textbf{Online booking tools} & Easy slot booking & Generic & No college ID format or branch coordinator notice \\
+\hline
+\textbf{Calls and messages} & Quick & No records & Health details shared in unprotected messages \\
+\end{longtable}
+\end{center}
+\vspace{0.5cm}
+
+\section{Gaps Identified in Existing Systems}
+\begin{enumerate}
+    \item \textbf{No Visibility of Availability} -- Students cannot see when doctors are free.
+    \item \textbf{Scattered Records} -- Visit details are not stored in a searchable, per-student form.
+    \item \textbf{Manual Absence Notification} -- Students must inform teachers themselves after bed rest is advised.
+    \item \textbf{Weak Privacy Control} -- Informal channels share more health detail than necessary.
+    \item \textbf{No College-Specific Rules} -- Existing tools do not validate college IDs or map a student's branch to a coordinator.
+\end{enumerate}
+
+% ================= CHAPTER 3 =================
+\newpage
+\chapter{APPROACH USED}
+
+\section{Approach}
+The project was built incrementally over ten phases, with each phase producing something that could be run and tested before the next began. Priority was given to a reliable minimum viable product over optional features.
+
+\noindent\textbf{System Design and Architecture}\\
+The system follows a three-tier model:
+\begin{itemize}
+    \item \textbf{Frontend (HTML, CSS, JavaScript):} Four role-based dashboards and a login/signup page. User text is inserted into pages as plain text, never as HTML.
+    \item \textbf{Backend (Node.js and Express):} REST API that performs validation, authentication, role checks, and business logic.
+    \item \textbf{Database (MongoDB with Mongoose):} Seven collections storing users, coordinators, settings, slots, appointments, medical records, and notices.
+    \item \textbf{Email Service (Nodemailer):} Sends a plain-text notice email to the coordinator's address.
+\end{itemize}
+
+\noindent\textbf{Technologies Used}
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{longtable}{|l|p{4cm}|p{8cm}|}
+\caption{Technology Stack} \label{tab:techstack} \\
+\hline
+\textbf{Layer} & \textbf{Technology} & \textbf{Purpose and Justification} \\ \hline
+\endfirsthead
+
+\hline
+\textbf{Layer} & \textbf{Technology} & \textbf{Purpose and Justification} \\ \hline
+\endhead
+
+\hline
+\multicolumn{3}{|r|}{{Continued on next page}} \\
+\hline
+\endfoot
+
+\hline
+\endlastfoot
+
+Frontend & HTML, CSS, JavaScript & Simple, framework-free pages that are easy to learn and explain. \\ \hline
+Backend & Node.js, Express & JavaScript on the server with a lightweight REST framework. \\ \hline
+Database & MongoDB & Document database suited to flexible records. \\ \hline
+ODM & Mongoose & Schemas, validation, and indexes for MongoDB. \\ \hline
+Database tool & MongoDB Compass & Graphical viewer of the database; not the database server. \\ \hline
+Password security & bcryptjs & Slow, salted hashing of passwords. \\ \hline
+Sessions & jsonwebtoken (JWT) & Signed, expiring tokens for authentication. \\ \hline
+Security & Helmet, express-rate-limit & Security headers and limits on repeated login attempts. \\ \hline
+Email & Nodemailer, Gmail SMTP & Delivery of the bed-rest notice to the coordinator. \\ \hline
+Testing & Node test runner & Unit, API, and integration tests. \\ \hline
+Version control & Git & Commit per phase. \\ \end{longtable}
+\end{center}
+\vspace{0.5cm}
+
+\noindent\textbf{Security and Privacy}\\
+\begin{itemize}
+    \item \textbf{Password Hashing:} Passwords are stored only as bcrypt hashes.
+    \item \textbf{JWT Authentication:} Tokens expire, and the account status is re-checked on every request, so a deactivated user is locked out immediately.
+    \item \textbf{Role-Based Access Control:} Every route is protected by a role check on the server.
+    \item \textbf{Server-Side Validation:} The student ID format, passwords, dates, and all inputs are validated on the server as well as in the browser.
+    \item \textbf{Data Minimization:} The notice model has no diagnosis or notes field. The server builds the notice from the database, so the browser cannot add extra information or choose the coordinator.
+    \item \textbf{Secrets:} Database address, token secret, and email credentials are kept in an environment file excluded from version control.
+\end{itemize}
+
+\noindent\textbf{Configurable Student ID Format}\\
+The student ID has the form year + branch + roll number, for example \texttt{2023bit018}. The pattern is stored in the environment configuration, is served to the login page, and is checked again by the server. The branch part must match an active coordinator.
+
+\section{Workflow}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{workflow.png}
+    \caption{Project Development Workflow (10 Phases)}
+    \label{fig:workflow}
+\end{figure}
+
+\begin{enumerate}
+    \item \textbf{Setup and Database Connection:} Tools were installed, an Express server was created, and a connection to MongoDB was verified through a health endpoint.
+    \item \textbf{Schema and Seed Data:} Seven collections were designed and sample data was added for testing.
+    \item \textbf{Authentication API:} Signup, login, password hashing, JWT, and student ID validation were implemented.
+    \item \textbf{Login and Signup Interface:} A responsive page with wellness thoughts and client-side validation was created.
+    \item \textbf{Admin Module:} Management of students, doctors, departments, coordinators, and settings.
+    \item \textbf{Doctor Module:} Availability slots, approval and rejection of requests.
+    \item \textbf{Student Module:} Viewing availability, booking, tracking, and own history.
+    \item \textbf{Consultation and Notices:} Medical records, bed-rest notices, a coordinator role, and email delivery.
+    \item \textbf{Testing and Bug Fixing:} Unit, API, integration, and manual tests.
+    \item \textbf{Documentation and Demonstration:} Report, presentations, and final demonstration.
+\end{enumerate}
+
+% ================= CHAPTER 4 =================
+\newpage
+\chapter{SYSTEM DESIGN}
+
+\section{System Architectural Overview}
+The system follows a layered architecture in which the browser communicates with the server only through authenticated REST calls, and only the server talks to the database and the email service.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{architecture.png}
+    \caption{System Architecture -- Three-Tier View}
+    \label{fig:architecture}
+\end{figure}
+
+\noindent\textbf{Presentation Layer:} A login/signup page and one dashboard for each role. Pages call the API using the Fetch API and display data as text.
+
+\noindent\textbf{Application Layer:} Express routes, authentication and role middleware, validation, controllers, and the mail utility.
+
+\noindent\textbf{Data Layer:} MongoDB accessed through Mongoose models. The schema is shown in Figure~\ref{fig:erdiagram}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{erdiagram_accurate.png}
+    \caption{Database ER Diagram -- Collections and Relationships}
+    \label{fig:erdiagram}
+\end{figure}
+
+\noindent\textbf{Slot and Appointment Lifecycle}\\
+A slot is \texttt{open} when created. When a student requests it, it becomes \texttt{held}. If the doctor approves, it becomes \texttt{booked}; if the doctor rejects or the student cancels, it returns to \texttt{open}. The hold is applied with one atomic database update, so two students cannot take the same slot. An appointment moves through \texttt{pending}, \texttt{approved} or \texttt{rejected}, and \texttt{completed} or \texttt{cancelled}.
+
+\noindent\textbf{System Workflow}
+\begin{enumerate}
+    \item \textbf{Authentication}
+    \begin{itemize}
+        \item User signs in; the server verifies the password hash and returns a signed token.
+        \item Each later request carries the token and the server checks the role.
+    \end{itemize}
+    \item \textbf{Availability and Booking}
+    \begin{itemize}
+        \item Doctor creates slots; the student views open slots within 14 days and requests one with a short reason.
+        \item A student may have at most three pending requests.
+    \end{itemize}
+    \item \textbf{Decision}
+    \begin{itemize}
+        \item Doctor approves or rejects, optionally with a remark; each request can be decided only once.
+    \end{itemize}
+    \item \textbf{Consultation}
+    \begin{itemize}
+        \item After the visit the doctor records diagnosis, notes, and prescription; the appointment becomes completed.
+    \end{itemize}
+    \item \textbf{Bed-Rest Notice}
+    \begin{itemize}
+        \item The doctor enters a reason category, number of days, and start date.
+        \item The server reads the student's branch, finds the active coordinator of that branch, stores the notice, and sends an email.
+        \item The coordinator views and acknowledges the notice; the student and doctor can see its status.
+    \end{itemize}
+    \item \textbf{Administration}
+    \begin{itemize}
+        \item The administrator manages student and doctor accounts, coordinators, and settings. Accounts are deactivated rather than deleted so history is preserved.
+    \end{itemize}
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{dfd.png}
+    \caption{Level-1 Data Flow Diagram}
+    \label{fig:dfd}
+\end{figure}
+
+\noindent\textbf{Access Rules}
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{|p{2.6cm}|p{10.2cm}|}
+\caption{What Each Role Can Access} \label{tab:access} \\
+\hline
+\textbf{Role} & \textbf{Access} \\ \hline
+\endfirsthead
+\hline
+\textbf{Role} & \textbf{Access} \\ \hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+Student & Own profile, open slots, own appointments, own medical history, own rest notices. \\ \hline
+Doctor & Own slots and requests, consultation entry, history of students who booked with that doctor, notices sent. \\ \hline
+Coordinator & Notices addressed to own branch only; no medical records. \\ \hline
+Admin & Student and doctor accounts, coordinators, settings; no medical records or notices. \\
+\end{longtable}
+\end{center}
+
+\section{Use Case Diagram}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{usecase.png}
+    \caption{Use Case Diagram}
+    \label{fig:usecase}
+\end{figure}
+
+% ================= CHAPTER 5 =================
+\newpage
+\chapter{SYSTEM IMPLEMENTATION \& TESTING}
+
+\section{User Interface}
+The interface uses a consistent teal and white theme with a top bar, tab navigation, cards, and tables, and adapts to small screens.
+
+\noindent\textbf{Login and Sign-up Page:} A split layout with a rotating wellness thought on one side and sign-in and student sign-up forms on the other. The forms show field errors before any request is sent.
+
+\noindent\textbf{Student Dashboard:} Tabs for doctor availability, my appointments, medical history, and rest notices.
+
+\noindent\textbf{Doctor Dashboard:} Tabs for requests, students to consult, all appointments, availability, and notices sent.
+
+\noindent\textbf{Coordinator Dashboard:} A table of notices for the coordinator's branch with an acknowledge button.
+
+\noindent\textbf{Admin Dashboard:} Overview, students, doctors, departments and coordinators, and settings.
+
+% Screenshot placeholders: replace each \fbox with \includegraphics[width=0.85\textwidth]{yourfile.png}
+\begin{figure}[H]
+    \centering
+    \fbox{\parbox{0.85\textwidth}{\centering\vspace{2.5cm}[INSERT SCREENSHOT: login and sign-up page]\vspace{2.5cm}}}
+    \caption{Login and Sign-up Page}
+    \label{fig:shot-login}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \fbox{\parbox{0.85\textwidth}{\centering\vspace{2.5cm}[INSERT SCREENSHOT: doctor consultation form with bed rest]\vspace{2.5cm}}}
+    \caption{Doctor Consultation and Bed-Rest Form}
+    \label{fig:shot-doctor}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \fbox{\parbox{0.85\textwidth}{\centering\vspace{2.5cm}[INSERT SCREENSHOT: coordinator dashboard and received email]\vspace{2.5cm}}}
+    \caption{Coordinator Notice and Email}
+    \label{fig:shot-coordinator}
+\end{figure}
+
+\section{Technical Implementation Details}
+
+\subsection{Atomic Slot Booking}
+To prevent double booking, the server changes a slot from open to held in a single database operation that succeeds only if the slot is still open.
+
+\begin{lstlisting}
+const slot = await Slot.findOneAndUpdate(
+  { _id: slotId, status: 'open', ...dt.upcomingFilter() },
+  { status: 'held' },
+  { returnDocument: 'after' }
+);
+if (!slot) return res.status(409).json({
+  message: 'That slot is no longer available.' });
+\end{lstlisting}
+
+\subsection{Role-Based Access Control}
+\begin{lstlisting}
+function requireRole(...roles) {
+  return (req, res, next) => {
+    if (!req.user || !roles.includes(req.user.role)) {
+      return res.status(403).json({
+        message: 'You do not have permission to do this' });
+    }
+    next();
+  };
+}
+\end{lstlisting}
+
+\subsection{Bed-Rest Notice Routing}
+The coordinator is never sent by the browser. The server finds the student's branch from the database and selects the active coordinator of that branch. The notice model contains no diagnosis or notes field.
+
+\begin{lstlisting}
+const student = await User.findOne({ _id: appt.student, role: 'student' });
+const coordinator = await Coordinator.findOne(
+  { branchCode: student.branchCode, isActive: true });
+const notice = await Notice.create({
+  student: student._id, doctor: req.user.id,
+  coordinator: coordinator._id, appointment: appt._id,
+  studentName: student.name, studentIdText: student.studentId,
+  branchCode: student.branchCode, reasonCategory, restDays, startDate });
+\end{lstlisting}
+
+\section{Test Cases \& Result}
+The test cases below were executed using the automated test runner and PowerShell API requests against the running server with sample data.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{|p{1.3cm}|p{2.3cm}|p{3.4cm}|p{3.4cm}|p{2.7cm}|}
+\caption{Test Cases and Results} \label{tab:testcases} \\
+\hline
+\textbf{Test ID} & \textbf{Module} & \textbf{Validation Scenario} & \textbf{Expected Result} & \textbf{Result} \\
+\hline
+\endfirsthead
+
+\hline
+\textbf{Test ID} & \textbf{Module} & \textbf{Validation Scenario} & \textbf{Expected Result} & \textbf{Result} \\
+\hline
+\endhead
+
+\hline
+\multicolumn{5}{|r|}{{Continued on next page}} \\
+\hline
+\endfoot
+
+\hline
+\endlastfoot
+
+TC-01 & Authentication & Valid student login & Token and student profile returned & Passed \\
+\hline
+TC-02 & Signup validation & Invalid ID, weak password, unknown branch & Request refused with clear errors & Passed \\
+\hline
+TC-03 & Signup security & Signup request containing role admin & Account created as student only & Passed \\
+\hline
+TC-04 & Access control & Student token on an admin route & Request denied (403) & Passed \\
+\hline
+TC-05 & Doctor slots & Create slots, repeat the same window & First creates slots, second refused & Passed \\
+\hline
+TC-06 & Booking & Two students request the same slot & Second request refused (409) & Passed \\
+\hline
+TC-07 & Booking limit & Fourth pending request & Refused with a clear message & Passed \\
+\hline
+TC-08 & Decision & Approve or reject, then decide again & Second decision refused & Passed \\
+\hline
+TC-09 & Doctor isolation & Another doctor decides the request & Request refused & Passed \\
+\hline
+TC-10 & Consultation & Record consultation twice & Record created once, repeat refused & Passed \\
+\hline
+TC-11 & History privacy & Another student asks for the history & No records returned & Passed \\
+\hline
+TC-12 & Bed-rest notice & Send notice after consultation & Stored for the branch coordinator, no health fields & Passed \\
+\hline
+TC-13 & Coordinator scope & Coordinator of another branch lists notices & No notices returned & Passed \\
+\hline
+TC-14 & Doctor access & Unlinked doctor requests a student's history & Request denied (403) & Passed \\
+\hline
+TC-15 & Admin & Deactivate a student with an active token & Token and login refused & Passed \\
+\hline
+TC-16 & Unit tests & Run npm test (student ID rules, dates, access) & All tests pass & Passed (21/21) \\
+\hline
+TC-17 & Email transport & Send a test email through Gmail SMTP & Message accepted & Passed \\
+\hline
+TC-18 & Notice email & Send bed-rest notice and check coordinator inbox & Email received without health details & [PLACEHOLDER] \\
+\hline
+TC-19 & Integration test & Run complete workflow on a separate test database & All tests pass & [PLACEHOLDER] \\
+\hline
+TC-20 & Browser tests & Manual role-by-role browser checks & As in test plan & [PLACEHOLDER] \\
+\end{longtable}
+\end{center}
+\vspace{0.5cm}
+
+% ================= CHAPTER 6 =================
+\newpage
+\chapter{FUTURE SCOPE}
+The current system is a working prototype. The following extensions are possible.
+
+\noindent\textbf{Institutional Email Delivery}\\
+Replace the personal mail account with the college mail system and add SMS or app notifications.
+
+\noindent\textbf{Audit Log}\\
+Record who viewed or changed which record and when.
+
+\noindent\textbf{Password Reset and Two-Factor Login}\\
+Add email-based password reset and an additional verification step, especially for doctors and administrators.
+
+\noindent\textbf{Secure Deployment}\\
+Host the application over HTTPS with managed secrets, backups, and monitoring.
+
+\noindent\textbf{Consent and Data Retention}\\
+Define consent rules, retention periods, and deletion procedures in agreement with the institution.
+
+\noindent\textbf{Prescriptions and Inventory}\\
+Track medicine stock and prescriptions in the dispensary.
+
+\noindent\textbf{Analytics}\\
+Provide summaries such as visits per month, without exposing individual health data.
+
+\noindent\textbf{Accessibility and Languages}\\
+Test accessibility and add regional-language support.
+
+\noindent\textbf{Mobile Application}\\
+Provide a mobile-friendly or native app for students and doctors.
+
+% ================= CHAPTER 7 =================
+\newpage
+\chapter{RESULTS AND DISCUSSION}
+
+\section{Result}
+This section reports what was observed during implementation and testing with sample data.
+
+\noindent\textbf{1. Functional Completeness}\\
+The workflow from sign-up to bed-rest notice was implemented for all four roles. The API tests listed in Table~\ref{tab:testcases} (TC-01 to TC-17) matched their expected results, and the 21 unit and API tests run by \texttt{npm test} passed with no failures. [PLACEHOLDER: add the results of the integration test and manual browser tests after running them.]
+
+\noindent\textbf{2. Privacy Controls}\\
+A student could not read another student's history, even when the other student's identifier was supplied. A coordinator saw only notices of the own branch. The notice response contained no diagnosis or notes. An administrator could not use doctor, student, or coordinator routes.
+
+\noindent\textbf{3. Reliable Booking}\\
+When two students requested the same slot, only the first succeeded. Pending requests per student were limited to three, and a request could be decided only once.
+
+\noindent\textbf{4. Email Notification}\\
+A test email sent through the configured mail account was accepted by the mail server. [PLACEHOLDER: record whether the notice email reached the coordinator's inbox during the full demonstration.]
+
+\noindent\textbf{Errors Faced and How They Were Resolved}
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{|p{6.3cm}|p{6.3cm}|}
+\caption{Errors Faced and Fixes} \label{tab:errors} \\
+\hline
+\textbf{Problem} & \textbf{Fix} \\ \hline
+\endfirsthead
+\hline
+\textbf{Problem} & \textbf{Fix} \\ \hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+Linux-style commands (\texttt{\&\&}, \texttt{mkdir -p}) failed in PowerShell & Used PowerShell-native commands. \\ \hline
+Seed script failed with ``next is not a function'' on Mongoose 9 & Removed the \texttt{next} parameter from the model hook. \\ \hline
+Seed script could not find model files & Created all seven model files. \\ \hline
+\texttt{elseif} and \texttt{else} not recognized when pasting code & Kept \texttt{else} on the same line as the closing brace. \\ \hline
+Doctor and coordinator pages missing after an incomplete step & Re-ran the missing steps and verified the file list. \\ \hline
+No email received for bed-rest notice & Identified that no mail feature existed, then added Nodemailer with an app password. \\ \hline
+Email password accidentally exposed in a chat message & Treated it as compromised, deleted it, and created a new one. \\
+\end{longtable}
+\end{center}
+
+\section{Discussion}
+The results show that a small, focused web application can replace the manual parts of a dispensary workflow while sharing less health information than informal methods. The main design decision, deriving the notice recipient from the student's branch on the server, removes the possibility of sending a notice to the wrong coordinator and keeps the notice content minimal.
+
+The main limitations are that the system was tested only with sample data, uses a personal account for email, and has no audit log, password reset, or two-factor login. It also relies on the server computer's clock for dates. It must therefore be treated as a student prototype. Expert security, privacy, and institutional review is required before any real student health information is used.
+
+% ================= CHAPTER 8 =================
+\newpage
+\chapter{CONCLUSIONS AND RECOMMENDATIONS}
+
+\section{Conclusion}
+The College Dispensary Management System demonstrates how a role-based web application built with HTML, CSS, JavaScript, Node.js, Express, and MongoDB can improve a college dispensary workflow. Students can see availability and book appointments, doctors can manage requests and record consultations, administrators can manage accounts and settings, and coordinators receive minimal bed-rest notices directly.
+
+Secure development practices were applied from the beginning: hashed passwords, token-based sessions, role-based access on the server, validation on both client and server, rate limiting, and secrets kept outside version control. The ten-phase approach, with testing at each phase, kept the project manageable and verifiable.
+
+\section{Recommendations}
+\begin{itemize}
+    \item Obtain a security, privacy, and institutional review before using any real health information.
+    \item Use the college mail system and HTTPS hosting for any deployment.
+    \item Add an audit log, password reset, and two-factor login.
+    \item Define consent and data retention rules with the institution.
+    \item Extend automated tests and run a usability test with real users.
+\end{itemize}
+
+\newpage
+\chapter*{REFERENCES}
+\addcontentsline{toc}{chapter}{REFERENCES}
+
+\begin{enumerate}
+    \item Node.js Foundation. \textit{Node.js Documentation}. [Online]. Available: \url{https://nodejs.org/docs/latest/api/}. Accessed: [DATE].
+    \item Express. \textit{Express Web Framework Documentation}. [Online]. Available: \url{https://expressjs.com/}. Accessed: [DATE].
+    \item MongoDB, Inc. \textit{MongoDB Manual}. [Online]. Available: \url{https://www.mongodb.com/docs/manual/}. Accessed: [DATE].
+    \item Mongoose. \textit{Mongoose Documentation}. [Online]. Available: \url{https://mongoosejs.com/docs/}. Accessed: [DATE].
+    \item M. Jones, J. Bradley, N. Sakimura. \textit{JSON Web Token (JWT)}, RFC 7519, IETF, 2015. [Online]. Available: \url{https://www.rfc-editor.org/rfc/rfc7519}.
+    \item N. Provos and D. Mazi\`eres. ``A Future-Adaptable Password Scheme,'' in \textit{Proc. USENIX Annual Technical Conference}, 1999.
+    \item OWASP Foundation. \textit{OWASP Top Ten}. [Online]. Available: \url{https://owasp.org/www-project-top-ten/}. Accessed: [DATE].
+    \item Nodemailer. \textit{Nodemailer Documentation}. [Online]. Available: \url{https://nodemailer.com/}. Accessed: [DATE].
+\end{enumerate}
+
+\end{document}
