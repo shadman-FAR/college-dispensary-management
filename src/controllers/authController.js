@@ -26,7 +26,7 @@ function publicUser(u) {
 
 exports.signup = async (req, res, next) => {
   try {
-    const { name, studentId, password } = req.body || {};
+    const { name, studentId, password, email } = req.body || {};
     const errors = [];
 
     if (typeof name !== 'string' || name.trim().length < 2 || name.trim().length > 100) {
@@ -34,6 +34,7 @@ exports.signup = async (req, res, next) => {
     }
     const idCheck = validateStudentId(studentId);
     if (!idCheck.valid) errors.push(idCheck.message);
+    if (email !== undefined && email !== '' && (typeof email !== 'string' || email.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))) errors.push('Enter a valid email address');
     if (
       typeof password !== 'string' || password.length < 8 || password.length > 72 ||
       !/[A-Za-z]/.test(password) || !/\d/.test(password)
@@ -62,6 +63,7 @@ exports.signup = async (req, res, next) => {
       studentId: idCheck.studentId,
       admissionYear: idCheck.admissionYear,
       branchCode: idCheck.branchCode,
+      contactEmail: typeof email === 'string' && email.trim() ? email.trim().toLowerCase() : undefined,
       passwordHash,
     });
 
@@ -102,3 +104,6 @@ exports.me = async (req, res, next) => {
     next(err);
   }
 };
+
+
+

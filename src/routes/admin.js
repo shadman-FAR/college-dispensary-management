@@ -15,6 +15,9 @@ router.get('/coordinators', c.listCoordinators);
 router.post('/coordinators', c.createCoordinator);
 router.patch('/coordinators/:id', c.updateCoordinator);
 router.get('/settings', c.getSettings);
+router.get('/leaves', require('../controllers/scheduleController').adminLeaves);
+router.patch('/leaves/:id/decision', require('../controllers/scheduleController').decideLeave);
 router.put('/settings/:key', c.setSetting);
 
 module.exports = router;
+

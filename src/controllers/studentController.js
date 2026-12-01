@@ -76,15 +76,16 @@ exports.book = async (req, res, next) => {
     }
     if (errors.length) return bad(res, errors);
 
-    const pending = await Appointment.countDocuments({ student: req.user.id, status: 'pending' });
+    const mineIds = (await Appointment.find({ student: req.user.id, status: 'approved' }).select('slot')).map((a) => a.slot);
+    const pending = await Slot.countDocuments({ _id: { $in: mineIds }, ...dt.upcomingFilter() });
     if (pending >= MAX_PENDING) {
-      return res.status(409).json({ message: 'You already have ' + MAX_PENDING + ' pending requests. Wait for a decision or cancel one.' });
+      return res.status(409).json({ message: 'You already have ' + MAX_PENDING + ' upcoming appointments. Cancel one or finish a visit first.' });
     }
 
     // Atomic hold: only one student can move this slot from open to held
     const slot = await Slot.findOneAndUpdate(
       { _id: slotId, status: 'open', ...dt.upcomingFilter() },
-      { status: 'held' },
+      { status: 'booked' },
       { returnDocument: 'after' }
     );
     if (!slot) return res.status(409).json({ message: 'That slot is no longer available. Please choose another.' });
@@ -98,10 +99,10 @@ exports.book = async (req, res, next) => {
     let appt;
     try {
       appt = await Appointment.create({
-        student: req.user.id, doctor: slot.doctor, slot: slot._id, reason: reason.trim(),
+        student: req.user.id, doctor: slot.doctor, slot: slot._id, reason: reason.trim(), status: 'approved',
       });
     } catch (err) {
-      await Slot.updateOne({ _id: slot._id, status: 'held' }, { status: 'open' }); // release the hold
+      await Slot.updateOne({ _id: slot._id, status: 'booked' }, { status: 'open' }); // release the hold
       throw err;
     }
     res.status(201).json({ appointment: { id: appt._id, status: appt.status } });
@@ -150,3 +151,8 @@ exports.history = async (req, res, next) => {
     });
   } catch (err) { next(err); }
 };
+
+
+
+
+

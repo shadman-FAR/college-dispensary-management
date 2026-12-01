@@ -10,6 +10,7 @@
     doctors: () => renderUsers('doctor'),
     departments: renderDepartments,
     settings: renderSettings,
+    leaves: renderLeaves,
   };
 
   function showTab(name) {
@@ -127,6 +128,7 @@
     ];
     if (u.role === 'student') {
       fields.push({ name: 'branchCode', label: 'Branch code', value: u.branchCode || '', hint: 'Must match a coordinator branch, for example bit' });
+      fields.push({ name: 'contactEmail', label: 'Student email (for notices)', type: 'email', value: u.contactEmail || '' });
     } else {
       fields.push({ name: 'email', label: 'Email', type: 'email', value: u.email || '' });
       fields.push({ name: 'specialization', label: 'Specialization', value: u.specialization || '' });
@@ -134,7 +136,7 @@
     fields.push({ name: 'password', label: 'Reset password (optional)', type: 'password', hint: 'Leave blank to keep the current password' });
     formModal('Edit ' + (u.studentId || u.email), fields, 'Save changes', async (v) => {
       const body = { name: v.name, phone: v.phone };
-      if (u.role === 'student') body.branchCode = v.branchCode;
+      if (u.role === 'student') { body.branchCode = v.branchCode; body.contactEmail = v.contactEmail; }
       else { body.email = v.email; body.specialization = v.specialization; }
       if (v.password) body.password = v.password;
       await api('/admin/users/' + u.id, { method: 'PATCH', body });
@@ -250,5 +252,36 @@
     );
   }
 
+  // ---------- Doctor leave requests ----------
+  async function renderLeaves() {
+    const data = await api('/admin/leaves');
+    function decide(l, decision) {
+      formModal((decision === 'approve' ? 'Approve' : 'Reject') + ' leave: ' + l.doctor.name,
+        [{ name: 'remark', label: 'Remark (optional)' }], 'Confirm', async (v) => {
+          const r = await api('/admin/leaves/' + l.id + '/decision', { method: 'PATCH', body: { decision, remark: v.remark } });
+          toast(decision === 'approve' ? 'Leave approved. ' + r.cancelledAppointments + ' appointment(s) cancelled.' : 'Leave rejected', 'success');
+          showTab('leaves');
+        });
+    }
+    const table = data.leaves.length
+      ? h('table', {},
+          h('thead', {}, h('tr', {}, ['Doctor', 'From', 'To', 'Reason', 'Status', 'Remark', ''].map((t) => h('th', {}, t)))),
+          h('tbody', {}, data.leaves.map((l) => h('tr', {},
+            h('td', {}, l.doctor ? l.doctor.name : '-'), h('td', {}, fmtDate(l.fromDate)), h('td', {}, fmtDate(l.toDate)),
+            h('td', {}, l.reason), h('td', {}, statusBadge(l.status)), h('td', {}, l.adminRemark || '-'),
+            h('td', { class: 'actions' }, l.status === 'pending' ? [
+              h('button', { class: 'btn small', type: 'button', onclick: () => decide(l, 'approve') }, 'Approve'),
+              h('button', { class: 'btn danger small', type: 'button', onclick: () => decide(l, 'reject') }, 'Reject')] : null)))))
+      : h('p', { class: 'muted' }, 'No leave requests.');
+    view.replaceChildren(
+      h('h2', {}, 'Doctor leave requests'),
+      h('p', { class: 'muted' }, 'Approving a leave cancels that doctor\'s appointments and removes their slots in the period.'),
+      h('div', { class: 'card' }, h('div', { class: 'table-wrap' }, table)));
+  }
+
   showTab('overview');
 })();
+
+
+
+

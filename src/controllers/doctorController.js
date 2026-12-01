@@ -9,8 +9,8 @@ const STATUSES = ['pending', 'approved', 'rejected', 'completed', 'cancelled'];
 
 async function slotMinutes() {
   const row = await Setting.findOne({ key: 'slotMinutes' });
-  const v = row ? Number(row.value) : 15;
-  return Number.isInteger(v) && v >= 5 && v <= 60 ? v : 15;
+  const v = row ? Number(row.value) : 10;
+  return Number.isInteger(v) && v >= 5 && v <= 60 ? v : 10;
 }
 
 function apptView(a) {
@@ -54,7 +54,7 @@ exports.createSlots = async (req, res, next) => {
     const candidates = [];
     for (let m = dt.toMinutes(startTime); m + len <= dt.toMinutes(endTime); m += len) candidates.push([m, m + len]);
     if (!candidates.length) return bad(res, ['The time window is shorter than one slot (' + len + ' minutes)']);
-    if (candidates.length > 40) return bad(res, ['Too many slots at once (maximum 40). Use a shorter window.']);
+    if (candidates.length > 60) return bad(res, ['Too many slots at once (maximum 60). Use a shorter window.']);
 
     const existing = await Slot.find({ doctor: req.user.id, date });
     const free = candidates.filter(([s, e]) => {
@@ -129,3 +129,7 @@ exports.decide = async (req, res, next) => {
     res.json({ appointment: { id: appt._id, status: appt.status, doctorRemark: appt.doctorRemark } });
   } catch (err) { next(err); }
 };
+
+
+
+

@@ -38,16 +38,16 @@
   // ---------- Availability and booking ----------
   function book(slot) {
     const who = slot.doctor ? slot.doctor.name : 'the doctor';
-    formModal('Request ' + fmtDate(slot.date) + ', ' + slot.startTime, [
+    formModal('Book ' + fmtDate(slot.date) + ', ' + slot.startTime, [
       { name: 'reason', label: 'Reason for visit (with ' + who + ')', type: 'textarea', hint: 'Keep it short. Share only what the doctor needs to plan the visit.' },
-    ], 'Send request', async (v) => {
+    ], 'Book appointment', async (v) => {
       try {
         await api('/student/appointments', { method: 'POST', body: { slotId: slot.id, reason: v.reason } });
       } catch (err) {
         if (err.status === 409) showTab('availability'); // refresh the list behind the dialog
         throw err;
       }
-      toast('Request sent. Track it under My appointments.', 'success');
+      toast('Appointment booked. See it under My appointments.', 'success');
       showTab('mine');
     });
   }
@@ -114,7 +114,7 @@
 
     view.replaceChildren(
       h('h2', {}, 'My appointments'),
-      h('p', { class: 'muted' }, 'Pending = waiting for the doctor. Approved = please come to the dispensary at the time shown.'),
+      h('p', { class: 'muted' }, 'Approved = confirmed. Please come to the dispensary at the time shown.'),
       h('div', { class: 'card' }, h('div', { class: 'table-wrap' }, table))
     );
   }
@@ -139,6 +139,43 @@
     );
   }
 
+  // Doctor first, then a date, then that doctor's 10-minute slots (overrides the older version above)
+  async function renderAvailability() {
+    const docs = (await api('/student/doctors')).doctors;
+    const addDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+    const docSel = h('select', { class: 'input search' },
+      h('option', { value: '' }, 'Choose a doctor'),
+      docs.map((d) => h('option', { value: d.id }, d.name + (d.specialization ? ' - ' + d.specialization : ''))));
+    const dateIn = h('input', { type: 'date', class: 'input search', value: todayLocal(), min: todayLocal(), max: addDays(14) });
+    const box = h('div', { class: 'card' });
+    async function load() {
+      if (!docSel.value) { box.replaceChildren(h('p', { class: 'muted' }, 'Choose a doctor to see the available slots.')); return; }
+      const data = await api('/student/doctor-slots?doctor=' + encodeURIComponent(docSel.value) + '&date=' + encodeURIComponent(dateIn.value));
+      if (data.onLeave) { box.replaceChildren(h('p', { class: 'muted' }, data.doctor.name + ' is on leave on this day. Please choose another date.')); return; }
+      if (!data.slots.length) { box.replaceChildren(h('p', { class: 'muted' }, 'No free slots for ' + data.doctor.name + ' on this day. Try another date.')); return; }
+      box.replaceChildren(
+        h('p', { class: 'muted' }, data.slots.length + ' free slot(s) with ' + data.doctor.name + ' on ' + fmtDate(data.date) + '. Tap a time to book it.'),
+        h('div', { class: 'slot-grid' }, data.slots.map((s) =>
+          h('button', { class: 'btn secondary small', type: 'button', onclick: () => book({ id: s.id, date: s.date, startTime: s.startTime, doctor: data.doctor }) }, s.startTime + ' - ' + s.endTime))));
+    }
+    const go = () => load().catch((e) => toast(errText(e), 'error'));
+    docSel.addEventListener('change', go);
+    dateIn.addEventListener('change', go);
+    view.replaceChildren(
+      h('h2', {}, 'Doctor availability'),
+      h('p', { class: 'muted' }, 'Choose a doctor and a date (next 14 days). Your appointment is confirmed as soon as you book.'),
+      h('div', { class: 'toolbar' }, h('div', {}, docSel), h('div', {}, dateIn)),
+      box);
+    await load();
+  }
+
   showTab('availability');
 })();
+
+
+
+
+
+
+
 

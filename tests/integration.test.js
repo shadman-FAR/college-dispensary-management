@@ -103,8 +103,10 @@ test('booking is atomic: a second student cannot take the same slot', async () =
 });
 
 test('doctor approval is visible to the student', async () => {
-  const d = await call('PATCH', '/api/doctor/appointments/' + ctx.apptId + '/decision', { decision: 'approve' }, ctx.doc);
+  const d = await call('GET', '/api/student/appointments', null, ctx.a);
   assert.strictEqual(d.status, 200);
+  const gone = await call('PATCH', '/api/doctor/appointments/' + ctx.apptId + '/decision', { decision: 'approve' }, ctx.doc);
+  assert.strictEqual(gone.status, 404);
   const mine = await call('GET', '/api/student/appointments', null, ctx.a);
   assert.strictEqual(mine.data.appointments[0].status, 'approved');
 });
@@ -171,3 +173,5 @@ test('administrators cannot use doctor, student or coordinator routes', async ()
     assert.strictEqual(r.status, 403, path);
   }
 });
+
+

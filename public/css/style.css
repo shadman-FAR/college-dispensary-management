@@ -96,3 +96,4 @@ th{background:#f8fafc;color:var(--muted);font-weight:600;font-size:.78rem;text-t
   .container{padding:1rem}
 }
 .stack > * + *{margin-top:.75rem}
+.slot-grid{display:flex;flex-wrap:wrap;gap:.5rem}

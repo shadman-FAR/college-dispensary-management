@@ -94,13 +94,18 @@
     const studentId = val('suId').toLowerCase();
     const password = document.getElementById('suPass').value;
     const password2 = document.getElementById('suPass2').value;
+    const email = val('suEmail').toLowerCase();
     let ok = true;
     ok = setErr('suName', name.length >= 2 && name.length <= 100 ? '' : 'Enter your full name (2 to 100 characters)') && ok;
     ok = setErr('suId', idRegex.test(studentId) ? '' : 'Enter a valid student ID, for example 2023bit018') && ok;
     ok = setErr('suPass', passOk(password) ? '' : 'Use 8 to 72 characters with at least one letter and one number') && ok;
     ok = setErr('suPass2', password2 && password2 === password ? '' : 'Passwords do not match') && ok;
+    ok = setErr('suEmail', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? '' : 'Enter a valid email address') && ok;
     if (!ok) return;
     run(document.getElementById('suBtn'), () =>
-      api('/auth/signup', { method: 'POST', body: { name, studentId, password } }));
+      api('/auth/signup', { method: 'POST', body: { name, studentId, password, email } }));
   });
 })();
+
+
+

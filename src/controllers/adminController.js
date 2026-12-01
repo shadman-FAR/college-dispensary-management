@@ -21,7 +21,7 @@ const isDup = (err) => err && err.code === 11000;
 function userView(u) {
   return {
     id: u._id, role: u.role, name: u.name, email: u.email, studentId: u.studentId,
-    branchCode: u.branchCode, specialization: u.specialization, phone: u.phone,
+    branchCode: u.branchCode, specialization: u.specialization, phone: u.phone, contactEmail: u.contactEmail,
     isActive: u.isActive, createdAt: u.createdAt,
   };
 }
@@ -118,6 +118,11 @@ exports.updateUser = async (req, res, next) => {
         else if (isStr(b.specialization, 2, 80)) user.specialization = b.specialization.trim();
         else errors.push('Specialization must be 2 to 80 characters');
       }
+    }
+    if (user.role === 'student' && b.contactEmail !== undefined) {
+      if (b.contactEmail === '') user.contactEmail = '';
+      else if (isEmail(b.contactEmail)) user.contactEmail = b.contactEmail.trim().toLowerCase();
+      else errors.push('A valid email is required');
     }
     if (user.role === 'student' && b.branchCode !== undefined) {
       // Lets the admin fix a branch change; the new branch must have an active coordinator
@@ -257,3 +262,5 @@ exports.setSetting = async (req, res, next) => {
     res.json({ key, value: row.value });
   } catch (err) { next(err); }
 };
+
+
